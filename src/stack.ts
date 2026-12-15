@@ -13,12 +13,15 @@ export function parseStack(stack: string | undefined, inApp: (file: string) => b
   const frames: Frame[] = [];
   if (!stack) return frames;
   for (const line of stack.split('\n')) {
-    const m = HERMES.exec(line) || V8.exec(line) || GECKO.exec(line);
+    const hermes = HERMES.exec(line);
+    const m = hermes || V8.exec(line) || GECKO.exec(line);
     if (!m) continue;
     const file = m[2]!;
     let fn = (m[1] || '').replace(/^async /, '').replace(/^new /, '');
     fn = fn.replace(/[/<]+$/, '');
-    const f: Frame = { file, line: +m[3]!, column: +m[4]! };
+    // Hermes bytecode columns are 0-based offsets; every other column, and
+    // the source map lookup, is 1-based.
+    const f: Frame = { file, line: +m[3]!, column: +m[4]! + (hermes ? 1 : 0) };
     if (fn && fn !== '<anonymous>' && fn !== 'anonymous' && fn !== 'global') f.function = fn;
     f.in_app = inApp(file);
     frames.push(f);

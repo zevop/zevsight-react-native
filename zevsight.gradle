@@ -1,0 +1,34 @@
+// Uploads the Hermes source map of each release bundle to ZevSight, after
+// React Native's bundle task writes it. Applied by the Expo config plugin
+// (app.plugin.js) from android/app/build.gradle. Needs ZEVSIGHT_INGEST_KEY;
+// without it the build goes on with a warning.
+
+def zsNode = System.getenv("NODE_BINARY") ?: "node"
+def zsScript = [zsNode, "--print", "require.resolve('@zevsight/react-native/scripts/upload-sourcemap.js')"]
+    .execute(null, rootDir).text.trim()
+
+tasks.matching { t ->
+    t.name.startsWith("createBundle") && t.name.endsWith("JsAndAssets") && !t.name.toLowerCase().contains("debug")
+}.configureEach { bundle ->
+    def versionName = String.valueOf(android.defaultConfig.versionName ?: "")
+    def versionCode = String.valueOf(android.defaultConfig.versionCode ?: "")
+    def node = zsNode
+    def script = zsScript
+    def mapsDir = bundle.hasProperty("jsSourceMapsDir") ? bundle.jsSourceMapsDir : null
+    def assetName = bundle.hasProperty("bundleAssetName") ? bundle.bundleAssetName : null
+    bundle.doLast {
+        if (!script || mapsDir == null || assetName == null) {
+            logger.warn("[zevsight] source map not uploaded: unsupported React Native Gradle plugin")
+            return
+        }
+        def name = assetName.get()
+        def map = new File(mapsDir.get().asFile, name + ".map")
+        def cmd = [node, script, "--platform", "android", "--file", name, "--map", map.absolutePath,
+                   "--version", versionName, "--build", versionCode]
+        def proc = new ProcessBuilder(cmd).redirectErrorStream(true).start()
+        proc.inputStream.eachLine { logger.lifecycle(it) }
+        if (proc.waitFor() != 0) {
+            throw new GradleException("[zevsight] source map upload failed (ZEVSIGHT_FAIL_ON_ERROR=true)")
+        }
+    }
+}

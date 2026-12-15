@@ -30,10 +30,17 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./app.plugin.js": "./app.plugin.js",
+    "./scripts/upload-sourcemap.js": "./scripts/upload-sourcemap.js",
+    "./zevsight.gradle": "./zevsight.gradle"
   },
   "files": [
-    "dist"
+    "app.plugin.js",
+    "dist",
+    "plugin",
+    "scripts",
+    "zevsight.gradle"
   ],
   "sideEffects": false,
   "scripts": {
@@ -48,13 +55,17 @@
     "@react-native-async-storage/async-storage": ">=1.21",
     "expo-application": "*",
     "react": ">=18",
-    "react-native": ">=0.74"
+    "react-native": ">=0.74",
+    "expo": ">=50"
   },
   "peerDependenciesMeta": {
     "@react-native-async-storage/async-storage": {
       "optional": true
     },
     "expo-application": {
+      "optional": true
+    },
+    "expo": {
       "optional": true
     }
   },

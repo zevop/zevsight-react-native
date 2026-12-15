@@ -14,12 +14,12 @@ const HERMES_DEV = `Error: boom
     at ?anon_0_ (http://10.0.2.2:8081/index.bundle//&platform=android&dev=true:130:3)`;
 
 describe('parseStack', () => {
-  it('reads Hermes release frames and skips native ones', () => {
+  it('reads Hermes release frames as 1-based columns and skips native ones', () => {
     const f = parseStack(HERMES_RELEASE, defaultInApp);
     expect(f).toEqual([
-      { function: 'checkout', file: 'index.android.bundle', line: 1, column: 93212, in_app: true },
-      { function: 'onPress', file: 'index.android.bundle', line: 1, column: 94001, in_app: true },
-      { function: '_performTransitionSideEffects', file: 'index.android.bundle', line: 1, column: 388120, in_app: true },
+      { function: 'checkout', file: 'index.android.bundle', line: 1, column: 93213, in_app: true },
+      { function: 'onPress', file: 'index.android.bundle', line: 1, column: 94002, in_app: true },
+      { function: '_performTransitionSideEffects', file: 'index.android.bundle', line: 1, column: 388121, in_app: true },
     ]);
   });
 

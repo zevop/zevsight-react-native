@@ -66,7 +66,7 @@ describe('@zevsight/react-native', () => {
     const e = events[0]!;
     const body = e.body as import('../src/types').ErrorBody;
     expect(body).toMatchObject({ handled: false, mechanism: 'onerror.fatal', platform: 'react-native', release: '1.4.2+87', dist: 'android', user: { id: 'u_1' } });
-    expect(body.exceptions![0]!.frames![0]).toMatchObject({ function: 'checkout', file: 'index.android.bundle', column: 93212 });
+    expect(body.exceptions![0]!.frames![0]).toMatchObject({ function: 'checkout', file: 'index.android.bundle', column: 93213 });
     expect(body.contexts).toMatchObject({ os: { name: 'Android', version: '14' }, device: { model: 'Pixel 8' }, screen: { route: '/orders/[id]' }, runtime: { react_native: '0.86.3' } });
     expect(body.breadcrumbs!.some((b) => b.category === 'navigation')).toBe(true);
     expect(e.attrs).toMatchObject({ 'sdk.name': 'zevsight.react-native', release: '1.4.2+87', 'user.id': 'u_1' });

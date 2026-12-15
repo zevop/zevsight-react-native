@@ -45,6 +45,32 @@ From then on:
 
 Native crashes (iOS signals and exceptions, Android Java and NDK crashes) are coming in an Expo config plugin.
 
+## Readable stacks (source maps)
+
+A release build runs Hermes bytecode, so a crash says `address at index.android.bundle:1:93212`. Add the config plugin and ZevSight shows your file, line and code instead:
+
+```json
+// app.json
+{ "expo": { "plugins": ["@zevsight/react-native"] } }
+```
+
+Then give your builds an **ingest token** (`zsi_…`, from the project's **Create → Ingest token**). It is secret: never put it in your app or in `app.json`.
+
+```sh
+eas env:create --name ZEVSIGHT_INGEST_KEY --value zsi_… --visibility secret --environment production
+```
+
+Each iOS and Android release build then uploads its source map for the release (`<version>+<build>`) and platform the SDK reports. Without the key, the build still succeeds, and stacks from that build stay unreadable.
+
+| Env | |
+|---|---|
+| `ZEVSIGHT_INGEST_KEY` | The ingest token |
+| `ZEVSIGHT_RELEASE` | Only if you pass your own `release` to `init` |
+| `ZEVSIGHT_FAIL_ON_ERROR=true` | Fail the build when the upload fails |
+| `ZEVSIGHT_SOURCEMAPS=false` | Skip the upload |
+
+Bare React Native: the same plugin edits are `apply from` [`zevsight.gradle`](zevsight.gradle) in `android/app/build.gradle`, and on iOS `SOURCEMAP_FILE` plus [`scripts/upload-sourcemap.js`](scripts/upload-sourcemap.js) in the **Bundle React Native code and images** phase. Over-the-air updates (`eas update`) are not covered yet.
+
 ## What comes with each error
 
 | | |
