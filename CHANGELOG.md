@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 - First version: uncaught JS errors (fatal ones sent or saved before the app closes), unhandled promise rejections on Hermes, `captureException`, `captureMessage`, `logger`, user, tags, context, route.
 - Hermes release stacks (`address at index.android.bundle:1:93212`) read for source maps.
