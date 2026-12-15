@@ -1,0 +1,76 @@
+{
+  "name": "@zevsight/react-native",
+  "version": "0.0.0",
+  "description": "Errors and crashes from React Native and Expo apps to ZevSight: JS errors, unhandled rejections, an offline queue, device and app context, React error boundary.",
+  "license": "MIT",
+  "author": "ZevOp",
+  "homepage": "https://zevsight.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zevop/zevsight-react-native.git"
+  },
+  "keywords": [
+    "zevsight",
+    "react-native",
+    "expo",
+    "errors",
+    "crash reporting",
+    "error tracking",
+    "hermes",
+    "observability"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "react-native": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "react-native": "./dist/index.js",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "@react-native-async-storage/async-storage": ">=1.21",
+    "expo-application": "*",
+    "react": ">=18",
+    "react-native": ">=0.74"
+  },
+  "peerDependenciesMeta": {
+    "@react-native-async-storage/async-storage": {
+      "optional": true
+    },
+    "expo-application": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "tsup": "^8.5.1",
+    "typescript": "~5.9.0",
+    "vitest": "^3.2.7"
+  }
+}
