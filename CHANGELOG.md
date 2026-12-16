@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Readable stacks for release builds: the Expo config plugin (`"plugins": ["@zevsight/react-native"]`) uploads the Hermes source map of every iOS and Android release build, with `ZEVSIGHT_INGEST_KEY` set.
 - Hermes bytecode columns are sent 1-based, so they match the source map.
