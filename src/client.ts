@@ -1,5 +1,7 @@
 import * as crumbs from './breadcrumbs';
+import { encodeScope, fromAndroid, fromKSCrash, type NativeCrashBody } from './crash';
 import { appInfo, asyncStorage, deviceContexts, onAppState, platform } from './env';
+import { nativeModule, type ZevSightNative } from './native';
 import { defaultInApp, toExceptions } from './stack';
 import { Transport } from './transport';
 import type { Breadcrumb, ErrorBody, Level, Options, User, ZevSightEvent } from './types';
@@ -94,12 +96,104 @@ export function init(options: Options): void {
       minute: 0,
       count: 0,
     };
-    void t.restore();
+    const native = nativeModule();
+    void t.restore().then(() => native && sendNativeCrashes(native, t));
     if (!installed) {
       installed = true;
       install();
     }
+    syncScope(true);
   });
+}
+
+/**
+ * Crashes an earlier launch's native handlers wrote: each becomes an error
+ * event with the scope it crashed with, is saved in the queue, and only then
+ * deleted from the native store, so a crash is never lost between the two.
+ */
+async function sendNativeCrashes(native: ZevSightNative, t: Transport): Promise<void> {
+  const list = safe(() => native.takeCrashes()) ?? [];
+  if (!list.length) return;
+  const appId = s?.o.appId ?? safe(appInfo)?.appId;
+  const done: string[] = [];
+  for (const c of list.slice(0, 10)) {
+    const body = safe(() => {
+      const report = JSON.parse(c.report) as unknown;
+      return platform() === 'ios' ? fromKSCrash(report) : fromAndroid(report, appId);
+    });
+    if (body && s && !ignored(body.exceptions[0]?.value ?? '') && Math.random() < s.o.sampleRate) send(crashEvent(body));
+    done.push(c.id);
+  }
+  await t.save();
+  for (const id of done) safe(() => native.deleteCrash(id));
+  void t.flush();
+}
+
+function crashEvent(c: NativeCrashBody): ZevSightEvent {
+  const st = s!;
+  const sc = c.scope ?? {};
+  const release = sc.release ?? st.release;
+  const user = sc.user ?? st.user;
+  const session = sc.session ?? st.session;
+  const attrs: Record<string, string> = { ...(sc.attrs ?? st.attrs), 'session.id': session, 'sdk.name': 'zevsight.react-native', 'sdk.version': VERSION };
+  if (release) attrs.release = release;
+  if (user?.id) attrs['user.id'] = user.id;
+  const contexts: Record<string, Record<string, string>> = { ...(sc.contexts ?? st.device) };
+  if (attrs.route) contexts.screen = { ...contexts.screen, route: attrs.route };
+  if (c.thread) contexts.thread = { name: c.thread };
+  return {
+    type: 'error',
+    service: sc.service ?? st.o.service,
+    environment: sc.environment ?? st.o.environment,
+    ts: c.ts ?? new Date().toISOString(),
+    attrs,
+    body: {
+      exceptions: c.exceptions,
+      handled: false,
+      mechanism: c.mechanism,
+      platform: c.platform,
+      release,
+      dist: sc.dist ?? st.dist,
+      user,
+      session_id: session,
+      breadcrumbs: sc.crumbs ?? [],
+      contexts,
+    },
+  };
+}
+
+let scopeTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Hands the native side what a crash from now on should carry (at most every 300 ms). */
+function syncScope(now = false): void {
+  const native = nativeModule();
+  if (!native || !s) return;
+  const write = () => {
+    scopeTimer = undefined;
+    const st = s;
+    if (!st) return;
+    const contexts: Record<string, Record<string, string>> = { ...st.device, ...st.contexts };
+    safe(() =>
+      native.setScope(
+        encodeScope({ service: st.o.service, environment: st.o.environment, release: st.release, dist: st.dist, session: st.session, user: st.user, attrs: st.attrs, contexts, crumbs: st.crumbs }),
+      ),
+    );
+  };
+  if (now) {
+    if (scopeTimer) clearTimeout(scopeTimer);
+    write();
+  } else if (!scopeTimer) scopeTimer = setTimeout(write, 300);
+}
+
+/**
+ * Crashes the app in native code, to check that native crashes reach
+ * ZevSight: the report is sent on the next launch. "exception" throws a
+ * Java exception (Android) or an NSException (iOS); "signal" aborts.
+ * Only works in a development or release build with the native module.
+ */
+export function nativeCrash(kind: 'exception' | 'signal' = 'exception'): void {
+  syncScope(true);
+  nativeModule()?.nativeCrash(kind);
 }
 
 function install(): void {
@@ -222,7 +316,9 @@ export function captureMessage(message: string, opts?: CaptureOptions): void {
 
 /** Who is using the app: errors and logs carry user.id. Pass null when they sign out. */
 export function setUser(user: User | null): void {
-  if (s) s.user = user ?? undefined;
+  if (!s) return;
+  s.user = user ?? undefined;
+  syncScope();
 }
 
 /** An attribute on every event from now on (searchable as attrs.<key>). */
@@ -230,6 +326,7 @@ export function setTag(key: string, value: string | null): void {
   if (!s) return;
   if (value == null) delete s.attrs[key];
   else s.attrs[key] = String(value).slice(0, 8192);
+  syncScope();
 }
 
 /** The screen on display ("/orders/[id]"), for errors and logs. */
@@ -245,6 +342,7 @@ export function setContext(name: string, values: Record<string, string> | null):
   if (!s) return;
   if (values == null) delete s.contexts[name];
   else s.contexts[name] = values;
+  syncScope();
 }
 
 /** Something that happened, kept for the next error (the last maxBreadcrumbs). */
@@ -252,6 +350,7 @@ export function addBreadcrumb(b: Omit<Breadcrumb, 'ts'> & { ts?: string }): void
   if (!s) return;
   s.crumbs.push({ ts: new Date().toISOString(), ...b });
   if (s.crumbs.length > s.o.maxBreadcrumbs) s.crumbs.splice(0, s.crumbs.length - s.o.maxBreadcrumbs);
+  syncScope();
 }
 
 function log(level: Level, message: string, attrs?: Record<string, string>): void {
@@ -283,4 +382,6 @@ export function getSessionId(): string | undefined {
 /** For tests: forget everything (hooks already installed stay). */
 export function _reset(): void {
   s = null;
+  if (scopeTimer) clearTimeout(scopeTimer);
+  scopeTimer = undefined;
 }

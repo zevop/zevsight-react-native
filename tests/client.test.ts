@@ -122,4 +122,52 @@ describe('@zevsight/react-native', () => {
     await c.flush();
     expect(calls).toHaveLength(0);
   });
+  it('sends crashes an earlier launch wrote natively, with the scope they crashed with, then deletes them', async () => {
+    const { readFileSync } = await import('node:fs');
+    const report = readFileSync(new URL('./fixtures/android-java.json', import.meta.url), 'utf8');
+    const deleted: string[] = [];
+    const scopes: string[] = [];
+    const storage = memoryStorage();
+    let savedBeforeDelete = false;
+    (globalThis as Record<string, unknown>).expo = {
+      modules: {
+        ZevSight: {
+          takeCrashes: () => [{ id: 'java-1.json', report }],
+          deleteCrash: (id: string) => {
+            savedBeforeDelete = [...storage.data.values()].some((v) => v.includes('Recorder not started'));
+            deleted.push(id);
+          },
+          setScope: (j: string) => scopes.push(j),
+          nativeCrash: () => {},
+        },
+      },
+    };
+    try {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const c = await load();
+      c.init({ key: 'zsc_test', service: 'zevthread-mobile', release: '1.0.8+43', appId: 'com.zevop.zevthread', storage });
+      expect(scopes).toHaveLength(1); // the scope is on the native side from the start
+      c.setUser({ id: 'u_9' });
+      c.addBreadcrumb({ category: 'ui', message: 'tap' });
+      expect(scopes).toHaveLength(1); // changes are batched…
+      await vi.advanceTimersByTimeAsync(300);
+      expect(scopes).toHaveLength(2); // …and written once
+      expect(JSON.parse(scopes[1]!)).toMatchObject({ service: 'zevthread-mobile', release: '1.0.8+43', user: { id: 'u_9' }, crumbs: [{ message: 'tap' }] });
+      vi.useRealTimers();
+      await c.flush();
+      await new Promise((r) => setTimeout(r, 10));
+      await c.flush();
+      expect(deleted).toEqual(['java-1.json']);
+      expect(savedBeforeDelete).toBe(true);
+      const e = calls.flatMap((x) => x.events).find((x) => x.type === 'error')!;
+      expect(e.ts).toBe('2025-12-15T12:00:00.123Z');
+      expect(e.attrs).toMatchObject({ release: '1.0.7+42', 'session.id': 's-crashed' }); // the launch that crashed, not this one
+      const body = e.body as import('../src/types').ErrorBody;
+      expect(body).toMatchObject({ handled: false, mechanism: 'native.uncaught_exception', platform: 'java', release: '1.0.7+42', dist: 'android' });
+      expect(body.exceptions![0]!.frames![0]).toMatchObject({ module: 'com.zevop.zevthread.voice.Recorder', in_app: true });
+    } finally {
+      vi.useRealTimers();
+      delete (globalThis as Record<string, unknown>).expo;
+    }
+  });
 });

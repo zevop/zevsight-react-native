@@ -1,0 +1,21 @@
+{
+  "kind": "java",
+  "ts": 1765800000123,
+  "thread": "main",
+  "exceptions": [
+    {
+      "type": "java.lang.IllegalStateException",
+      "value": "Recorder not started",
+      "frames": [
+        { "module": "com.zevop.zevthread.voice.Recorder", "function": "stop", "file": "Recorder.kt", "line": 88 },
+        { "module": "expo.modules.kotlin.functions.SyncFunctionComponent", "function": "call", "file": "SyncFunctionComponent.kt", "line": 21 }
+      ]
+    },
+    {
+      "type": "java.io.IOException",
+      "value": "prepare failed",
+      "frames": [{ "module": "android.media.MediaRecorder", "function": "prepare", "file": "MediaRecorder.java", "line": 1230 }]
+    }
+  ],
+  "scope": "{\"release\":\"1.0.7+42\",\"dist\":\"android\",\"session\":\"s-crashed\",\"crumbs\":[]}"
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Native crashes: KSCrash on iOS (signals, Mach exceptions, Objective-C and C++ exceptions); on Android, Java and Kotlin exceptions and native signals (SIGSEGV, SIGABRT…). Written on the device and sent on the next launch, with the release, user, tags and breadcrumbs of the moment of the crash. Needs a development or release build, not Expo Go.
+- `nativeCrash()` to check the setup.
+- A fatal JS error is sent once, not again as the native crash it causes.
+
 ## 0.2.0
 
 - Readable stacks for release builds: the Expo config plugin (`"plugins": ["@zevsight/react-native"]`) uploads the Hermes source map of every iOS and Android release build, with `ZEVSIGHT_INGEST_KEY` set.

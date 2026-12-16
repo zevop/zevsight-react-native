@@ -4,6 +4,10 @@ export interface Frame {
   file?: string;
   line?: number;
   column?: number;
+  /** Native frames: the library or executable (libhermes.so); Java frames: the class. */
+  module?: string;
+  /** Native frames: the address, "0x1a2b3c". */
+  instruction_addr?: string;
   in_app?: boolean;
 }
 

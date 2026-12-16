@@ -1,0 +1,34 @@
+{
+  "report": { "id": "8C3F2A1B-0000-4000-8000-000000000001", "timestamp": 1765800000123456, "type": "standard", "version": "3.5.0" },
+  "system": { "CFBundleExecutable": "ZevThread", "CFBundleShortVersionString": "1.0.7", "CFBundleVersion": "42", "system_name": "iOS", "system_version": "18.2", "machine": "iPhone15,2" },
+  "binary_images": [
+    { "image_addr": 4294967296, "image_size": 20971520, "name": "/private/var/containers/Bundle/Application/ABC/ZevThread.app/ZevThread", "uuid": "1F2E3D4C-0000-4000-8000-000000000002" },
+    { "image_addr": 6442450944, "image_size": 4194304, "name": "/usr/lib/system/libsystem_kernel.dylib", "uuid": "AA2E3D4C-0000-4000-8000-000000000003" }
+  ],
+  "crash": {
+    "error": {
+      "type": "nsexception",
+      "reason": "*** -[__NSArrayM objectAtIndexedSubscript:]: index 3 beyond bounds [0 .. 2]",
+      "nsexception": { "name": "NSRangeException", "reason": "*** -[__NSArrayM objectAtIndexedSubscript:]: index 3 beyond bounds [0 .. 2]" },
+      "signal": { "signal": 6, "name": "SIGABRT", "code": 0 },
+      "address": 0
+    },
+    "threads": [
+      { "index": 1, "crashed": false, "name": "com.facebook.react.JavaScript", "backtrace": { "contents": [] } },
+      {
+        "index": 0,
+        "crashed": true,
+        "dispatch_queue": "com.apple.main-thread",
+        "backtrace": {
+          "skipped": 0,
+          "contents": [
+            { "instruction_addr": 6442460000, "object_addr": 6442450944, "object_name": "libsystem_kernel.dylib", "symbol_addr": 6442459990, "symbol_name": "__pthread_kill" },
+            { "instruction_addr": 4295000000, "object_addr": 4294967296, "object_name": "ZevThread", "symbol_addr": 4294999000, "symbol_name": "-[ZTVoiceRecorder stop]" },
+            { "instruction_addr": 4295100000, "object_addr": 4294967296, "object_name": "ZevThread", "symbol_addr": 4295099000, "symbol_name": "<redacted>" }
+          ]
+        }
+      }
+    ]
+  },
+  "user": { "zevsight": "{\"service\":\"zevthread-mobile\",\"environment\":\"production\",\"release\":\"1.0.7+42\",\"dist\":\"ios\",\"session\":\"s-crashed\",\"user\":{\"id\":\"u_1\"},\"attrs\":{\"route\":\"/chat/[id]\"},\"contexts\":{\"os\":{\"name\":\"iOS\",\"version\":\"18.2\"}},\"crumbs\":[{\"ts\":\"2026-12-15T12:00:00.000Z\",\"category\":\"navigation\",\"data\":{\"to\":\"/chat/[id]\"}}]}" }
+}

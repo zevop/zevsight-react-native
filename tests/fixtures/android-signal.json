@@ -1,0 +1,11 @@
+{
+  "kind": "signal",
+  "ts": 1765800000,
+  "thread": "mqt_v_js",
+  "signal": { "number": 11, "name": "SIGSEGV", "code": 1, "addr": "0x0" },
+  "frames": [
+    { "addr": "0x7a1b2c3d4e", "image": "/data/app/~~x/com.zevop.zevthread-1/lib/arm64/libhermes.so", "symbol": "_ZN6hermes2vm7Runtime3runEv" },
+    { "addr": "0x7a1b2c0000", "image": "/data/app/~~x/com.zevop.zevthread-1/lib/arm64/libreactnative.so" }
+  ],
+  "scope": "{\"release\":\"1.0.7+42\",\"dist\":\"android\"}"
+}

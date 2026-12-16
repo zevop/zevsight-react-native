@@ -1,7 +1,7 @@
 {
   "name": "@zevsight/react-native",
   "version": "0.2.0",
-  "description": "Errors and crashes from React Native and Expo apps to ZevSight: JS errors, unhandled rejections, an offline queue, device and app context, React error boundary.",
+  "description": "Errors and crashes from React Native and Expo apps to ZevSight: JS errors and native crashes (iOS and Android), an offline queue, device and app context, readable Hermes stacks.",
   "license": "MIT",
   "author": "ZevOp",
   "homepage": "https://zevsight.com",
@@ -36,8 +36,12 @@
     "./zevsight.gradle": "./zevsight.gradle"
   },
   "files": [
+    "android/build.gradle",
+    "android/src",
     "app.plugin.js",
     "dist",
+    "expo-module.config.json",
+    "ios",
     "plugin",
     "scripts",
     "zevsight.gradle"

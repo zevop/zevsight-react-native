@@ -10,6 +10,7 @@ export {
   logger,
   flush,
   getSessionId,
+  nativeCrash,
   type CaptureOptions,
 } from './client';
 export { ErrorBoundary, useZevSightRoute, type ErrorBoundaryProps, type FallbackProps } from './react';

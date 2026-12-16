@@ -8,7 +8,7 @@ No dependencies. It never throws into your app.
 npx expo install @zevsight/react-native @react-native-async-storage/async-storage expo-application
 ```
 
-`@react-native-async-storage/async-storage` keeps unsent errors through a crash or a lost connection, and `expo-application` fills in the release and app id. Both are optional.
+`@react-native-async-storage/async-storage` keeps unsent errors through a crash or a lost connection, and `expo-application` fills in the release and app id. Both are optional in Expo apps. In a bare React Native app, install both, or set `transformer.allowOptionalDependencies: true` in `metro.config.js`.
 
 ## Set up
 
@@ -43,7 +43,25 @@ From then on:
 - **Errors you catch**: `captureException(err)`, `captureMessage('…')`.
 - **Logs**: `logger.info('Checkout opened', { cart: '3 items' })`.
 
-Native crashes (iOS signals and exceptions, Android Java and NDK crashes) are coming in an Expo config plugin.
+## Native crashes
+
+A crash in native code is caught too, in development and release builds (not in Expo Go):
+
+- **iOS**: signals, Mach exceptions, Objective-C and C++ exceptions, recorded with [KSCrash](https://github.com/kstenerud/KSCrash).
+- **Android**: Java and Kotlin exceptions, and crashes in native libraries (SIGSEGV, SIGABRT…).
+
+The app still closes as it would. The crash is written on the device and sent the next time the app opens, with the release, user, tags, screen and breadcrumbs of the moment it crashed. A fatal JS error is sent once, with its JS stack, not again as a native crash.
+
+To check your setup, crash on purpose, then open the app again:
+
+```ts
+import { nativeCrash } from '@zevsight/react-native';
+
+nativeCrash();          // a Java exception (Android) or an NSException (iOS)
+nativeCrash('signal');  // SIGSEGV (Android) or abort (iOS)
+```
+
+Native frames show the library and function (`libhermes.so`, `-[RCTView layoutSubviews]`). Not resolved yet: your app's own native symbols on iOS, which release builds strip, and Java class names on Android when R8 renames them (on by default since Expo SDK 58).
 
 ## Readable stacks (source maps)
 
