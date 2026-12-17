@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - Native crashes: KSCrash on iOS (signals, Mach exceptions, Objective-C and C++ exceptions); on Android, Java and Kotlin exceptions and native signals (SIGSEGV, SIGABRT…). Written on the device and sent on the next launch, with the release, user, tags and breadcrumbs of the moment of the crash. Needs a development or release build, not Expo Go.
 - `nativeCrash()` to check the setup.

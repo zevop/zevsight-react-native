@@ -3,8 +3,10 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
+def zsPackage = new groovy.json.JsonSlurper().parse(file('../package.json'))
+
 group = 'com.zevsight'
-version = '0.3.0'
+version = zsPackage.version
 
 android {
   namespace "com.zevsight.reactnative"
@@ -13,7 +15,7 @@ android {
   }
   defaultConfig {
     versionCode 1
-    versionName "0.3.0"
+    versionName zsPackage.version
     externalNativeBuild {
       cmake {
         // Plain C: no C++ runtime to bundle.
