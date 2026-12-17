@@ -1,6 +1,6 @@
 {
   "name": "@zevsight/react-native",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Errors and crashes from React Native and Expo apps to ZevSight: JS errors and native crashes (iOS and Android), an offline queue, device and app context, readable Hermes stacks.",
   "license": "MIT",
   "author": "ZevOp",
